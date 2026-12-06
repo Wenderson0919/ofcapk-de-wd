@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Xyron Inventory</title>
+    <style>
+        @font-face {
+            font-family: "HelveticaMedium";
+            src: url("../../Fonts/HELVETICANEUELTCOM-MD.TTF") format("truetype");
+        }
+
+        @font-face {
+            font-family: "HelveticaCondensed";
+            src: url("../../Fonts/HELVETICANEUELTCOM-MDCN.TTF") format("truetype");
+        }
+
+        :root {
+            --bg:
+                radial-gradient(circle at 50% 12%, rgba(29, 66, 160, 0.08), transparent 34%),
+                linear-gradient(180deg, #090a0d 0%, #040507 100%);
+            --panel: rgba(2, 3, 5, 0.985);
+            --slot: rgba(5, 7, 10, 0.98);
+            --line: rgba(255, 255, 255, 0.075);
+            --line-soft: rgba(255, 255, 255, 0.03);
+            --blue: #1e63ff;
+            --text: #f8fafc;
+            --muted: rgba(226, 232, 240, 0.52);
+            --stage-scale: 1;
+            --shadow: 0 24px 70px rgba(0, 0, 0, 0.45);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: transparent;
+            color: var(--text);
+            font-family: "HelveticaMedium", Arial, sans-serif;
+        }
+
+        body {
+            display: grid;
+            place-items: center;
+        }
+
+        body.runtime-app {
+            background: transparent;
+        }
+
+        body.preview {
+            padding: 14px;
+            background: var(--bg);
+        }
+
+        button,
+        input {
+            font: inherit;
+            color: inherit;
+            border: 0;
+            background: transparent;
+        }
+
+        button {
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        .stage {
+            width: 718px;
+            height: 398px;
+            transform: scale(var(--stage-scale));
+            transform-origin: center center;
+        }
+
+        body.preview .stage {
+            width: min(760px, 100%);
+            aspect-ratio: 718 / 398;
+            height: auto;
+            transform: none;
+        }
+
+        .inventory {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(180deg, rgba(4, 5, 7, 0.995), rgba(2, 3, 4, 0.995));
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            contain: layout paint style;
+        }
+
+        .inventory::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(circle at 50% 50%, rgba(23, 70, 192, 0.03), transparent 46%),
+                linear-gradient(180deg, rgba(255, 255, 255, 0.012), transparent 28%);
+            pointer-events: none;
+        }
+
+        .hero {
+            position: absolute;
+            left: 28px;
+            top: 22px;
+            display: grid;
+            gap: 4px;
+        }
+
+        .title {
+            font-family: "HelveticaCondensed", Arial, sans-serif;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 0.01em;
+            text-transform: uppercase;
+        }
+
+        .subtitle {
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            color: var(--blue);
+        }
+
+        .hero-line {
+            position: absolute;
+            left: 163px;
+            top: 43px;
+            width: 54px;
+            height: 1px;
+            background: linear-gradient(90deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0));
+        }
+
+        .hero-line::before {
+            content: "";
+            position: absolute;
+            left: -4px;
+            top: -2px;
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: var(--blue);
+            box-shadow: 0 0 8px rgba(30, 99, 255, 0.55);
+        }
+
+        .weight-card {
+            position: absolute;
+            left: 238px;
+            top: 22px;
+            display: grid;
+            justify-items: center;
+            gap: 0;
+            text-transform: uppercase;
+        }
+
+        .weight-label {
+            font-size: 8px;
+            font-weight: 700;
+            letter-spacing: 0.18em;
+            color: var(--blue);
+        }
+
+        .weight-current,
+        .weight-max {
+            font-size: 11px;
+            font-weight: 700;
+            line-height: 1.08;
+        }
+
+        .runtime-strip {
+            position: absolute;
+            right: 28px;
+            top: 23px;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 9px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            background: rgba(7, 9, 12, 0.9);
+            font-size: 7px;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: rgba(226, 232, 240, 0.72);
+        }
+
+        .runtime-strip::before {
+            content: "";
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #ff5b5b;
+            box-shadow: 0 0 10px rgba(255, 91, 91, 0.34);
+        }
+
+        html[data-xyron-live="connected"] .runtime-strip::before {
+            background: #4ade80;
+            box-shadow: 0 0 10px rgba(74, 222, 128, 0.34);
+        }
+
+        .left-grid-wrap,
+        .right-grid-wrap {
+            position: absolute;
+            top: 74px;
+            width: 266px;
+            height: 316px;
+            overflow: hidden;
+            contain: layout paint;
+        }
+
+        .left-grid-wrap {
+            left: 28px;
+        }
+
+        .right-grid-wrap {
+            right: 28px;
+        }
+
+        .left-grid-wrap::after,
+        .right-grid-wrap::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            width: 1px;
+            background: linear-gradient(180deg, rgba(30, 99, 255, 0), rgba(30, 99, 255, 0.72), rgba(30, 99, 255, 0));
+            opacity: 0.88;
+            pointer-events: none;
+        }
+
+        .grid {
+            width: 266px;
+            display: grid;
+            grid-template-columns: repeat(5, 50px);
+            grid-auto-rows: 76px;
+            gap: 4px;
+            contain: layout paint;
+        }
+
+        .slot {
+            position: relative;
+            width: 50px;
+            height: 76px;
+            border: 1px solid var(--line);
+            background:
+                linear-gradient(180deg, rgba(255, 255, 255, 0.015), rgba(255, 255, 255, 0)),
+                var(--slot);
+            overflow: hidden;
+            touch-action: none;
+            transition: border-color 120ms ease, box-shadow 120ms ease, transform 120ms ease;
+            contain: layout paint style;
+        }
+
+        .slot.empty {
+            cursor: default;
+        }
+
+        .slot.filled {
+            cursor: pointer;
+        }
+
+        .slot.filled:hover {
+            transform: translateY(-1px);
+            border-color: rgba(255, 255, 255, 0.12);
+        }
+
+        .slot.selected {
+            border-color: var(--blue);
+            box-shadow:
+                inset 0 0 0 1px rgba(30, 99, 255, 0.44),
+                0 0 0 1px rgba(30, 99, 255, 0.08);
+        }
+
+        .slot.drag-source {
+            opacity: 0.34;
+        }
+
+        .slot.drag-target {
+            border-color: var(--blue);
+            box-shadow:
+                inset 0 0 0 1px rgba(30, 99, 255, 0.4),
+                0 0 0 1px rgba(30, 99, 255, 0.08),
+                0 0 16px rgba(30, 99, 255, 0.14);
+        }
+
+        .slot-content {
+            position: absolute;
+            inset: 0;
+            padding: 5px 5px 6px;
+            display: grid;
+            grid-template-rows: auto auto 1fr auto;
+            gap: 1px;
+        }
+
+        .slot-name {
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-size: 6px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: rgba(248, 250, 252, 0.95);
+        }
+
+        .slot-weight {
+            font-size: 6px;
+            color: rgba(226, 232, 240, 0.55);
+        }
+
+        .slot-figure {
+            min-height: 0;
+            display: grid;
+            place-items: center;
+            align-self: end;
+        }
+
+        .slot-figure img {
+            width: 34px;
+            height: 34px;
+            object-fit: contain;
+            filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.42));
+            user-select: none;
+            -webkit-user-drag: none;
+            pointer-events: none;
+        }
+
+        .slot-qty {
+            justify-self: end;
+            font-size: 7px;
+            font-weight: 700;
+            color: rgba(248, 250, 252, 0.96);
+        }
+
+        .middle-divider-left,
+        .middle-divider-right {
+            position: absolute;
+            top: 82px;
+            bottom: 70px;
+            width: 1px;
+            background: linear-gradient(180deg, rgba(30, 99, 255, 0), rgba(30, 99, 255, 0.55), rgba(30, 99, 255, 0));
+            opacity: 0.72;
+            pointer-events: none;
+        }
+
+        .middle-divider-left {
+            left: 305px;
+        }
+
+        .middle-divider-right {
+            left: 412px;
+        }
+
+        .controls {
+            position: absolute;
+            left: 316px;
+            top: 121px;
+            width: 86px;
+            display: grid;
+            gap: 11px;
+            contain: layout paint;
+        }
+
+        .qty-card {
+            display: grid;
+            gap: 7px;
+        }
+
+        .qty-label {
+            font-size: 7px;
+            font-weight: 700;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            text-align: center;
+            color: rgba(226, 232, 240, 0.66);
+        }
+
+        .qty-input {
+            width: 100%;
+            height: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            background: rgba(10, 12, 16, 0.96);
+            text-align: center;
+            font-size: 8.5px;
+            font-weight: 700;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            outline: none;
+        }
+
+        .qty-input::placeholder {
+            color: rgba(226, 232, 240, 0.4);
+        }
+
+        .actions {
+            display: grid;
+            gap: 7px;
+        }
+
+        .action {
+            height: 30px;
+            padding: 0 9px;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            background: linear-gradient(180deg, rgba(12, 15, 20, 0.98), rgba(7, 9, 12, 0.98));
+            display: grid;
+            grid-template-columns: 11px 1fr;
+            align-items: center;
+            gap: 8px;
+            font-size: 7.2px;
+            font-weight: 700;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            transition: border-color 120ms ease, transform 120ms ease;
+        }
+
+        .action svg {
+            width: 11px;
+            height: 11px;
+            display: block;
+            opacity: 0.8;
+        }
+
+        .action:hover {
+            border-color: rgba(30, 99, 255, 0.2);
+        }
+
+        .action:active {
+            transform: translateY(1px);
+        }
+
+        .action.use svg {
+            color: #dbeafe;
+        }
+
+        .action.send svg {
+            color: #c4b5fd;
+        }
+
+        .action.craft svg {
+            color: #93c5fd;
+        }
+
+        .action.trash svg {
+            color: #fca5a5;
+        }
+
+        .action.close svg {
+            color: #e2e8f0;
+        }
+
+        body.dragging,
+        body.dragging * {
+            cursor: grabbing !important;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .drag-ghost {
+            position: fixed;
+            left: 0;
+            top: 0;
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0.95;
+            filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.42));
+            will-change: transform;
+        }
+
+        .drag-ghost .slot {
+            transform-origin: top left;
+        }
+
+        body.runtime-app .inventory {
+            box-shadow: none;
+        }
+
+        body.runtime-app .inventory::before {
+            background: radial-gradient(circle at 50% 50%, rgba(23, 70, 192, 0.018), transparent 42%);
+        }
+
+        body.runtime-app .slot,
+        body.runtime-app .action {
+            transition: none;
+        }
+
+        body.runtime-app .slot.filled:hover,
+        body.runtime-app .action:active {
+            transform: none;
+        }
+
+        body.runtime-app .slot-figure img,
+        body.runtime-app .drag-ghost {
+            filter: none;
+        }
+
+        body.runtime-app .slot.drag-target {
+            box-shadow:
+                inset 0 0 0 1px rgba(30, 99, 255, 0.34),
+                0 0 0 1px rgba(30, 99, 255, 0.06);
+        }
+
+        body.runtime-lite .inventory::before,
+        body.runtime-lite .runtime-strip,
+        body.runtime-lite .hero-line::before {
+            display: none;
+        }
+
+        body.runtime-lite .slot.selected,
+        body.runtime-lite .slot.drag-target {
+            box-shadow: inset 0 0 0 1px rgba(30, 99, 255, 0.3);
+        }
+    </style>
+<style id="monarca-reduto-theme">
+  html, body, body.runtime-app { background: transparent !important; }
+  .inventory {
+    background: linear-gradient(180deg, rgba(7, 13, 24, 0.92), rgba(4, 8, 16, 0.94)) !important;
+    border: 1px solid rgba(0, 180, 255, 0.36) !important;
+    border-radius: 14px !important;
+    box-shadow: 0 20px 54px rgba(0,0,0,0.68), 0 0 26px rgba(0,180,255,0.14) !important;
+  }
+  .subtitle, .weight-label { color: #00b4ff !important; }
+  .slot {
+    background: rgba(14, 24, 42, 0.78) !important;
+    border: 1px solid rgba(255,255,255,0.08) !important;
+    border-radius: 8px !important;
+  }
+  .slot.filled { border-color: rgba(0, 180, 255, 0.22) !important; }
+  .slot:hover, .slot.selected {
+    border-color: #00b4ff !important;
+    box-shadow: 0 0 12px rgba(0, 180, 255, 0.42), inset 0 0 0 1px rgba(0, 180, 255, 0.4) !important;
+  }
+  .slot-figure svg { width: 32px; height: 32px; }
+  .inv-money-badge {
+    position: absolute;
+    left: 332px;
+    top: 23px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(16, 185, 129, 0.14);
+    border: 1px solid rgba(16, 185, 129, 0.4);
+    color: #34d399;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+  .inv-sync-btn {
+    position: absolute;
+    right: 124px;
+    top: 22px;
+    padding: 5px 9px;
+    border-radius: 999px;
+    background: rgba(0, 180, 255, 0.14);
+    border: 1px solid rgba(0, 180, 255, 0.38);
+    color: #38bdf8;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .inv-modal {
+    position: absolute;
+    inset: 0;
+    z-index: 30;
+    background: rgba(4, 8, 16, 0.78);
+    display: none;
+    place-items: center;
+  }
+  .inv-modal.open { display: grid; }
+  .inv-modal-box {
+    width: 260px;
+    padding: 16px;
+    border-radius: 12px;
+    background: #0b1322;
+    border: 1px solid rgba(0, 180, 255, 0.42);
+    box-shadow: 0 16px 40px rgba(0,0,0,0.65);
+    display: grid;
+    gap: 10px;
+  }
+  .inv-modal-box h3 { font-size: 13px; color: #38bdf8; text-transform: uppercase; letter-spacing: 0.08em; }
+  .inv-modal-box p { font-size: 10px; color: rgba(226,232,240,0.75); line-height: 1.4; }
+  .inv-modal-box input {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(0,180,255,0.35);
+    background: rgba(255,255,255,0.06);
+    color: #fff;
+    font-size: 12px;
+    outline: none;
+  }
+  .inv-modal-row { display: flex; gap: 8px; }
+  .inv-modal-row button {
+    flex: 1;
+    padding: 8px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .inv-btn-ok { background: linear-gradient(135deg, #00b4ff, #0284c7); color: #fff; }
+  .inv-btn-cancel { background: rgba(255,255,255,0.08); color: #cbd5e1; }
+</style></head>
+<body>
+<main class="stage">
+    <section class="inventory">
+        <header class="hero">
+            <h1 class="title">MOCHILA</h1>
+            <span class="subtitle">MONARCA ROLEPLAY</span>
+        </header>
+        <span class="hero-line" aria-hidden="true"></span>
+
+        <header class="weight-card">
+            <span class="weight-label">PESO</span>
+            <strong class="weight-current" id="weightCurrent">0.0 /</strong>
+            <strong class="weight-max" id="weightMax">100.0 KG</strong>
+        </header>
+
+        <div class="inv-money-badge" id="moneyBadge">R$ 0</div>
+        <button class="inv-sync-btn" id="syncButton" type="button">Atualizar</button>
+        <div class="runtime-strip" id="runtimeStrip">SINCRONIZADO</div>
+
+        <div class="middle-divider-left" aria-hidden="true"></div>
+        <div class="middle-divider-right" aria-hidden="true"></div>
+
+        <section class="left-grid-wrap">
+            <section class="grid" id="bagGrid"></section>
+        </section>
+
+        <section class="controls">
+            <label class="qty-card" for="qtyInput">
+                <span class="qty-label">Quantidade</span>
+                <input class="qty-input" id="qtyInput" type="text" inputmode="numeric" placeholder="1">
+            </label>
+
+            <div class="actions">
+                <button class="action use" id="useButton" type="button">
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M8.5 12.5 11 15l4.5-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M12 21c4.97 0 9-4.03 9-9s-4.03-9-9-9-9 4.03-9 9 4.03 9 9 9Z" stroke="currentColor" stroke-width="2"/>
+                    </svg>
+                    <span>Usar</span>
+                </button>
+
+                <button class="action send" id="moveButton" type="button">
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="m4 11 15-7-4 16-3.5-6.5L4 11Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span>Enviar</span>
+                </button>
+
+                <button class="action craft" id="storeButton" type="button">
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span>Guardar</span>
+                </button>
+
+                <button class="action trash" id="trashButton" type="button">
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M6 7h12M9 7V5h6v2m-8 0 1 12h8l1-12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span>Deletar</span>
+                </button>
+
+                <button class="action close" id="closeButton" type="button">
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="m7 7 10 10M17 7 7 17" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+                    </svg>
+                    <span>Fechar</span>
+                </button>
+            </div>
+        </section>
+
+        <section class="right-grid-wrap">
+            <section class="grid" id="dropGrid"></section>
+        </section>
+
+        <div class="inv-modal" id="giveModal">
+            <div class="inv-modal-box">
+                <h3>Enviar Item</h3>
+                <p id="giveModalDesc">Digite o passaporte do jogador proximo (ate 4m):</p>
+                <input id="givePassInput" type="number" inputmode="numeric" placeholder="Passaporte (ID)">
+                <div class="inv-modal-row">
+                    <button type="button" class="inv-btn-cancel" id="giveCancelBtn">Cancelar</button>
+                    <button type="button" class="inv-btn-ok" id="giveConfirmBtn">Enviar</button>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<script src="../shared/xyron-runtime.js"></script>
+<script>
+(() => {
+    "use strict";
+    const bridge = window.Android || null;
+    const phoneBridge = window.AndroidPhone || null;
+    const isPreview = !bridge && !phoneBridge;
+    const stageBase = { width: 718, height: 398 };
+
+    if (window.XyronRuntime && typeof window.XyronRuntime.boot === "function") {
+        window.XyronRuntime.boot({ page: "inventory", bridge, preview: isPreview });
+    }
+    document.body.classList.toggle("preview", isPreview);
+    document.body.classList.toggle("runtime-app", !isPreview);
+
+    const bagGrid = document.getElementById("bagGrid");
+    const dropGrid = document.getElementById("dropGrid");
+    const weightCurrentEl = document.getElementById("weightCurrent");
+    const weightMaxEl = document.getElementById("weightMax");
+    const moneyBadgeEl = document.getElementById("moneyBadge");
+    const stripEl = document.getElementById("runtimeStrip");
+    const qtyInput = document.getElementById("qtyInput");
+    const giveModal = document.getElementById("giveModal");
+    const givePassInput = document.getElementById("givePassInput");
+    const giveModalDesc = document.getElementById("giveModalDesc");
+
+    // 48 slots reais da GM: 0..24 na esquerda (25 slots), 25..47 na direita (23 + 2 vazios)
+    let slots = Array.from({ length: 48 }, () => null);
+    let selectedSlot = -1;
+    let curWeight = 0.0;
+    let maxWeight = 100.0;
+    let moneyVal = 0;
+    let reqId = 500000 + Math.floor(Math.random() * 300000);
+    let busy = false;
+    let rpcQueue = [];
+    let rpcPending = false;
+
+    function setStatus(msg) {
+        if (stripEl) stripEl.textContent = String(msg || "SYNC").slice(0, 22).toUpperCase();
+    }
+
+    function callBridge(method, ...args) {
+        if (!bridge || typeof bridge[method] !== "function") return null;
+        try { return bridge[method](...args); } catch (e) { return null; }
+    }
+
+    function backendReady() {
+        try { return !!phoneBridge && JSON.parse(phoneBridge.reply()).proto === 2; }
+        catch (e) { return false; }
+    }
+
+    function rpc(op, args = "0") {
+        return new Promise((resolve, reject) => {
+            if (!phoneBridge) return reject(Error("Sem ponte do inventario."));
+            if (!backendReady()) return reject(Error("Aguardando servidor..."));
+            rpcQueue.push({ op, args: String(args), resolve, reject });
+            pumpRpc();
+        });
+    }
+
+    function pumpRpc() {
+        if (rpcPending || !rpcQueue.length) return;
+        const task = rpcQueue.shift();
+        const id = ++reqId;
+        if (reqId > 999999999) reqId = 500000;
+        const cmd = `/vphone ${task.op} ${id} ${task.args}`;
+        try {
+            if (!phoneBridge.request(cmd)) {
+                task.reject(Error("Falha ao enviar comando."));
+                setTimeout(pumpRpc, 80);
+                return;
+            }
+        } catch (e) {
+            task.reject(Error("Erro na ponte."));
+            setTimeout(pumpRpc, 80);
+            return;
+        }
+        rpcPending = true;
+        const t0 = Date.now();
+        const wait = () => {
+            let data = {};
+            try { data = JSON.parse(phoneBridge.reply()); } catch (e) {}
+            if (data.req === id) {
+                rpcPending = false;
+                if (data.ok) task.resolve(data);
+                else task.reject(Error(data.error || "Recusado."));
+                setTimeout(pumpRpc, 60);
+                return;
+            }
+            if (Date.now() - t0 > 5500) {
+                rpcPending = false;
+                task.reject(Error("Tempo esgotado."));
+                setTimeout(pumpRpc, 60);
+                return;
+            }
+            setTimeout(wait, 55);
+        };
+        setTimeout(wait, 55);
+    }
+
+    // Mapeia todos os 51 ModelIDs reais da GM para PNG local ou SVG vetorial nitido!
+    const LOCAL_PNG_BY_MODEL = {
+        19094: "images/sandwich.png",     // Hamburguer
+        19821: "images/water_bottle.png", // Refrigerante
+        19921: "images/repairkit.png",    // Kit de Reparo
+        18644: "images/lockpick.png",     // Lockpick
+        19942: "images/radio.png",        // Radinho
+        18867: "images/phone.png",        // Celular
+        1212:  "images/money.png"         // Dinheiro Sujo
+    };
+
+    function itemVisual(model) {
+        if (LOCAL_PNG_BY_MODEL[model]) {
+            return `<img src="${LOCAL_PNG_BY_MODEL[model]}" alt="" draggable="false">`;
+        }
+        // SVGs nitidos por categoria da GM
+        if (model === 11738) // Kit Medico
+            return `<svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="3" fill="#ef4444" fill-opacity=".22" stroke="#f87171" stroke-width="1.8"/><path d="M12 8.5v7M8.5 12h7" stroke="#f87171" stroke-width="2.4" stroke-linecap="round"/></svg>`;
+        if (model === 1654) // Dinamite
+            return `<svg viewBox="0 0 24 24" fill="none"><rect x="6" y="7" width="12" height="13" rx="2" fill="#f97316" fill-opacity=".25" stroke="#fb923c" stroke-width="1.8"/><path d="M12 7V4l3-1" stroke="#fde047" stroke-width="2" stroke-linecap="round"/><text x="12" y="16" text-anchor="middle" fill="#fdba74" font-size="6.5" font-weight="800">TNT</text></svg>`;
+        if ([348, 353, 355, 356, 358].includes(model)) // Armas
+            return `<svg viewBox="0 0 24 24" fill="none"><path d="M3 10h14l3-2v4l-3 1h-4l-2 5H8l1-5H3z" fill="#38bdf8" fill-opacity=".22" stroke="#38bdf8" stroke-width="1.7" stroke-linejoin="round"/></svg>`;
+        if ([2061, 2358, 2359, 3082, 19846].includes(model)) // Municoes / Artefatos
+            return `<svg viewBox="0 0 24 24" fill="none"><path d="M8 19V9l2-4 2 4v10H8zm6 0V9l2-4 2 4v10h-4z" fill="#facc15" fill-opacity=".24" stroke="#facc15" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+        if ([19473, 1575, 1578, 2203].includes(model)) // Drogas / Balde
+            return `<svg viewBox="0 0 24 24" fill="none"><path d="M12 3c-2 4-6 6-6 11a6 6 0 0 0 12 0c0-5-4-7-6-11z" fill="#22c55e" fill-opacity=".25" stroke="#4ade80" stroke-width="1.8"/></svg>`;
+        if (model === 19630) // Peixes
+            return `<svg viewBox="0 0 24 24" fill="none"><path d="M4 12c3-4 8-5 13-2l3-2v8l-3-2c-5 3-10 2-13-2z" fill="#38bdf8" fill-opacity=".25" stroke="#7dd3fc" stroke-width="1.7"/></svg>`;
+        if (model === 19572) // Mochila iFood
+            return `<svg viewBox="0 0 24 24" fill="none"><rect x="5" y="7" width="14" height="13" rx="3" fill="#ef4444" fill-opacity=".28" stroke="#f87171" stroke-width="1.8"/><path d="M9 7V5a3 3 0 0 1 6 0v2" stroke="#f87171" stroke-width="1.8"/></svg>`;
+        if (model === 1275) // Muda de Roupa
+            return `<svg viewBox="0 0 24 24" fill="none"><path d="M8 4l4 2 4-2 4 4-3 3-1-1v10H8V10l-1 1-3-3z" fill="#a855f7" fill-opacity=".25" stroke="#c084fc" stroke-width="1.7"/></svg>`;
+        if (model === 1271) // Movel Embalado
+            return `<svg viewBox="0 0 24 24" fill="none"><path d="M4 8l8-4 8 4v9l-8 4-8-4V8z" fill="#d97706" fill-opacity=".25" stroke="#fbbf24" stroke-width="1.7"/><path d="M4 8l8 4 8-4M12 12v9" stroke="#fbbf24" stroke-width="1.4"/></svg>`;
+        // Acessorios (relogios, oculos, bandanas, gorros, chapeus, mascaras)
+        return `<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="7" fill="#38bdf8" fill-opacity=".2" stroke="#93c5fd" stroke-width="1.7"/><path d="M12 8v4l2.5 1.5" stroke="#93c5fd" stroke-width="1.7" stroke-linecap="round"/></svg>`;
+    }
+
+    function esc(s) {
+        return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    }
+
+    function renderGridPart(container, startIdx, count) {
+        const frag = document.createDocumentFragment();
+        for (let i = 0; i < count; i++) {
+            const slotIdx = startIdx + i;
+            const item = slotIdx < slots.length ? slots[slotIdx] : null;
+            const btn = document.createElement("button");
+            btn.type = "button";
+            const isSel = item && selectedSlot === slotIdx;
+            btn.className = `slot${item ? " filled" : " empty"}${isSel ? " selected" : ""}`;
+            if (item) {
+                btn.innerHTML = `
+                    <div class="slot-content">
+                        <span class="slot-name">${esc(item.name)}</span>
+                        <span class="slot-weight">${Number(item.w || 0).toFixed(1)}kg</span>
+                        <div class="slot-figure">${itemVisual(item.model)}</div>
+                        <span class="slot-qty">${item.qty}x</span>
+                    </div>`;
+                btn.addEventListener("click", () => {
+                    selectedSlot = slotIdx;
+                    renderAll();
+                });
+                btn.addEventListener("dblclick", () => {
+                    selectedSlot = slotIdx;
+                    renderAll();
+                    doUse();
+                });
+            }
+            frag.appendChild(btn);
+        }
+        container.replaceChildren(frag);
+    }
+
+    function renderAll() {
+        if (selectedSlot >= 0 && !slots[selectedSlot]) {
+            selectedSlot = slots.findIndex(x => x !== null);
+        } else if (selectedSlot < 0) {
+            selectedSlot = slots.findIndex(x => x !== null);
+        }
+        weightCurrentEl.textContent = `${curWeight.toFixed(1)} /`;
+        weightMaxEl.textContent = `${maxWeight.toFixed(1)} KG`;
+        moneyBadgeEl.textContent = `R$ ${Number(moneyVal || 0).toLocaleString("pt-BR")}`;
+        renderGridPart(bagGrid, 0, 25);
+        renderGridPart(dropGrid, 25, 25);
+    }
+
+    function chosenQty(maxQ) {
+        const v = parseInt((qtyInput.value || "").trim(), 10);
+        if (!Number.isFinite(v) || v <= 0) return 1;
+        return Math.min(v, maxQ);
+    }
+
+    async function syncFromServer() {
+        if (busy) return;
+        if (!phoneBridge || !backendReady()) {
+            setStatus("AGUARDANDO GM");
+            renderAll();
+            return;
+        }
+        busy = true;
+        setStatus("CARREGANDO...");
+        try {
+            const nextSlots = Array.from({ length: 48 }, () => null);
+            let page = 0;
+            while (page < 6) {
+                const res = await rpc("invget", page);
+                if (typeof res.curW === "number") curWeight = res.curW;
+                if (typeof res.maxW === "number") maxWeight = res.maxW;
+                if (typeof res.money === "number") moneyVal = res.money;
+                const items = Array.isArray(res.items) ? res.items : [];
+                for (const it of items) {
+                    if (it.s >= 0 && it.s < 48) {
+                        nextSlots[it.s] = {
+                            slot: it.s,
+                            model: it.m,
+                            name: it.n || ("Item " + it.m),
+                            qty: it.q || 1,
+                            w: it.w || 0
+                        };
+                    }
+                }
+                if (!res.more) break;
+                page++;
+            }
+            slots = nextSlots;
+            const totalItems = slots.filter(Boolean).length;
+            setStatus(totalItems ? `${totalItems} ITEM(S)` : "MOCHILA VAZIA");
+            renderAll();
+        } catch (e) {
+            setStatus("TENTE ATUALIZAR");
+        } finally {
+            busy = false;
+        }
+    }
+
+    async function doUse() {
+        const item = selectedSlot >= 0 ? slots[selectedSlot] : null;
+        if (!item) return setStatus("SELECIONE UM ITEM");
+        const qty = chosenQty(item.qty);
+        setStatus("USANDO...");
+        try {
+            const res = await rpc("invuse", `${item.slot} ${qty}`);
+            setStatus("ITEM USADO!");
+            if (res.close) {
+                callBridge("closeInventory");
+                return;
+            }
+            await syncFromServer();
+        } catch (e) {
+            setStatus(e.message || "ERRO AO USAR");
+        }
+    }
+
+    async function doDelete() {
+        const item = selectedSlot >= 0 ? slots[selectedSlot] : null;
+        if (!item) return setStatus("SELECIONE UM ITEM");
+        const qty = chosenQty(item.qty);
+        setStatus("DELETANDO...");
+        try {
+            await rpc("invdel", `${item.slot} ${qty}`);
+            setStatus("ITEM DELETADO!");
+            await syncFromServer();
+        } catch (e) {
+            setStatus(e.message || "ERRO AO DELETAR");
+        }
+    }
+
+    async function doStoreWeapon() {
+        setStatus("GUARDANDO...");
+        try {
+            await rpc("invstore", "0");
+            setStatus("ARMA GUARDADA!");
+            await syncFromServer();
+        } catch (e) {
+            setStatus(e.message || "SEM ARMA NA MAO");
+        }
+    }
+
+    function openGiveModal() {
+        const item = selectedSlot >= 0 ? slots[selectedSlot] : null;
+        if (!item) return setStatus("SELECIONE UM ITEM");
+        const qty = chosenQty(item.qty);
+        giveModalDesc.textContent = `Enviar ${qty}x ${item.name} para o passaporte (ate 4m):`;
+        givePassInput.value = "";
+        giveModal.classList.add("open");
+        setTimeout(() => givePassInput.focus(), 50);
+    }
+
+    async function confirmGive() {
+        const item = selectedSlot >= 0 ? slots[selectedSlot] : null;
+        const target = parseInt((givePassInput.value || "").trim(), 10);
+        giveModal.classList.remove("open");
+        if (!item || !Number.isFinite(target) || target <= 0) return setStatus("PASSAPORTE INVALIDO");
+        const qty = chosenQty(item.qty);
+        setStatus("ENVIANDO...");
+        try {
+            await rpc("invgive", `${item.slot} ${target} ${qty}`);
+            setStatus("ITEM ENVIADO!");
+            await syncFromServer();
+        } catch (e) {
+            setStatus(e.message || "ERRO AO ENVIAR");
+        }
+    }
+
+    function applyStageScale() {
+        const scale = Math.min(window.innerWidth / stageBase.width, window.innerHeight / stageBase.height);
+        document.documentElement.style.setProperty("--stage-scale", (Number.isFinite(scale) && scale > 0 ? scale : 1).toFixed(4));
+    }
+
+    document.getElementById("useButton").addEventListener("click", doUse);
+    document.getElementById("moveButton").addEventListener("click", openGiveModal);
+    document.getElementById("storeButton").addEventListener("click", doStoreWeapon);
+    document.getElementById("trashButton").addEventListener("click", doDelete);
+    document.getElementById("closeButton").addEventListener("click", () => callBridge("closeInventory"));
+    document.getElementById("syncButton").addEventListener("click", syncFromServer);
+    document.getElementById("giveCancelBtn").addEventListener("click", () => giveModal.classList.remove("open"));
+    document.getElementById("giveConfirmBtn").addEventListener("click", confirmGive);
+
+    window.addEventListener("keydown", e => {
+        if (e.key === "Escape") {
+            if (giveModal.classList.contains("open")) giveModal.classList.remove("open");
+            else callBridge("closeInventory");
+        }
+    });
+
+    window.MonarcaInvSync = () => { syncFromServer(); };
+    window.XyronHydrate = () => { applyStageScale(); syncFromServer(); };
+    window.XyronOverlayVisibilityChanged = visible => {
+        document.documentElement.dataset.xyronVisible = visible ? "1" : "0";
+        if (visible) { applyStageScale(); syncFromServer(); }
+    };
+    window.addEventListener("resize", applyStageScale);
+
+    applyStageScale();
+    renderAll();
+})();
+</script>
+</body>
+</html>

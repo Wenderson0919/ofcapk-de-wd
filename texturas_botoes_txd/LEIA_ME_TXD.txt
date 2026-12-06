@@ -1,0 +1,26 @@
+============================================================
+  MONARCA CLIENT V2 - PACOTE DE BOTOES HUD PREMIUM
+============================================================
+
+1) BOTAO DO MICROFONE (VOZ) - JA ALTERADO NO CODIGO-FONTE!
+   - Corrigido o formato oval/esticado para circulo perfeito 1:1
+     em qualquer resolucao (jni/jni/gui/uisettings.cpp).
+   - Novo design Monarca (vidro escuro + borda dupla dourada em espera
+     + borda neon verde-esmeralda pulsante com ondas sonoras ao falar)
+     renderizado direto em vetor nitido no ImGui (voicebutton.h).
+   - Basta compilar a libSAMP.so (via workflow native-test.yml ou ndk-build)
+     e copiar para app/src/main/jniLibs/armeabi-v7a/libSAMP.so antes de
+     gerar a APK.
+
+2) BOTOES DE CORRER (SPRINT) E SOCO (ATTACK/FIST) - TEXTURAS TXD
+   - Os botoes de Correr e Soco sao renderizados nativamente pela engine
+     do GTA San Andreas Mobile (libGTASA.so) a partir do arquivo mobile.txd
+     da pasta de cache do jogo (texdb/mobile/), nao pelo codigo Java/C++.
+   - Para aplicar os novos botoes combinando 100% com o microfone:
+       a) Abra o arquivo texdb/mobile/mobile.txd no app TXD Tool.
+       b) Importe (com Alpha / 32-bit, sobrescrevendo) os PNGs desta pasta:
+            - sprint.png  (botao de correr)
+            - attack.png  (botao de soco/atacar; tambem incluso como fist.png)
+       c) (Opcional) No texdb/samp/samp.txd, importe voicepassive.png e
+          voiceactive.png caso use MicType = 2.
+============================================================

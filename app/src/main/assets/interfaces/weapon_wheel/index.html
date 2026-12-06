@@ -1,0 +1,60 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Monarca / Equipamento</title><style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent;color:#f2f5fc;font:14px Arial,sans-serif;user-select:none}button{font:inherit;cursor:pointer;color:inherit}.shade{position:fixed;inset:0;background:linear-gradient(100deg,#05080bd9,#070a10c9);display:flex;align-items:center;justify-content:center;padding:6vh 6vw}.panel{width:min(860px,88vw);max-height:88vh;background:linear-gradient(135deg,#151d29f5,#0c111bf5);border:1px solid #4d5c724a;border-radius:16px;box-shadow:0 20px 90px #0008;display:flex;flex-direction:column;overflow:hidden}.panel.few{width:min(590px,88vw)}.head{display:flex;justify-content:space-between;align-items:center;padding:22px 26px;border-bottom:1px solid #ffffff12}.eyebrow{font-size:9px;color:#f52e54;letter-spacing:3px;font-weight:bold}h1{font-size:26px;letter-spacing:-.7px;margin:6px 0 0}.close{background:#222b3a;border:1px solid #ffffff20;padding:11px 16px;border-radius:8px;font-size:10px}.close span{margin-left:16px;color:#ff3b60}.layout{display:grid;grid-template-columns:200px 1fr;min-height:0;overflow:hidden}.detail{padding:26px 23px;background:#080d1680;border-right:1px solid #ffffff12;display:flex;flex-direction:column}.detail img{width:100%;height:115px;object-fit:contain;filter:drop-shadow(0 10px 12px #0008)}#name{font-size:23px;line-height:1.1;margin:19px 0 9px}.ammo{font-size:12px;color:#929eb4;line-height:1.6}.equipped{font-size:9px;letter-spacing:1px;color:#77d7b0;padding-top:15px}#items{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:10px;padding:22px;overflow:auto;align-content:start;max-height:49vh;touch-action:pan-y}.weapon{position:relative;min-height:116px;max-width:220px;text-align:left;border:1px solid #344155;background:#1c2636;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:7px;transition:border-color .12s,background .12s}.weapon.selected{border-color:#fa3157;background:linear-gradient(140deg,#4a1c30,#212332)}.weapon img{width:100%;height:52px;object-fit:contain}.weapon strong{font-size:11px;font-weight:600;line-height:1.3}.weapon small{font-size:9px;color:#a2adc1}.weapon.selected small{color:#ffa8ba}.slot{position:absolute;left:9px;top:8px;font-size:9px;color:#8b97ae}.foot{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:15px 24px;border-top:1px solid #ffffff12}.foot p{font-size:10px;color:#7f8ca3;line-height:1.6;margin:0}.equip{border:0;border-radius:8px;background:linear-gradient(100deg,#c40c39,#f82b51);padding:14px 30px;font-size:11px;font-weight:bold;min-width:160px}.equip:disabled{opacity:.4}.empty{padding:20px;color:#8994a7}.fallback{font-size:18px;color:#a7b4c9}@media(max-height:440px){.head{padding:13px 19px}h1{font-size:20px}.layout{grid-template-columns:160px 1fr}.detail{padding:16px}.detail img{height:65px}#name{font-size:18px;margin-top:12px}.ammo{font-size:10px}#items{padding:14px;max-height:46vh;gap:8px}.weapon{min-height:94px;padding:9px}.weapon img{height:40px}.foot{padding:11px 18px}.equip{padding:11px 22px}}@media(max-width:500px){.layout{grid-template-columns:120px 1fr}.detail{padding:12px}.weapon{min-height:95px}#items{grid-template-columns:repeat(2,minmax(70px,1fr));padding:10px}.foot p{max-width:150px}.equip{min-width:100px;padding:12px}.head{padding:14px}.detail img{height:65px}}
+</style></head><body><main class="shade"><section class="panel"><header class="head"><div><div class="eyebrow">MONARCA / EQUIPAMENTO</div><h1>Seu armamento</h1></div><button id="close" class="close">VOLTAR <span>×</span></button></header><div class="layout"><aside class="detail"><img id="preview" alt="Arma selecionada"><h2 id="name">Punho</h2><div class="ammo" id="ammo">Corpo a corpo</div><div class="equipped" id="equipped"></div></aside><div id="items" role="listbox" aria-label="Armas disponíveis"></div></div><footer class="foot"><p>Escolha uma arma e toque em equipar.<br>Aparece somente o que seu personagem possui.</p><button id="equip" class="equip">EQUIPAR</button></footer></section></main><script>
+const WEAPON_NAMES={
+            0: "Punho",
+            1: "Soco ingles",
+            2: "Taco de golf",
+            3: "Cassetete",
+            4: "Faca",
+            5: "Taco",
+            6: "Pa",
+            7: "Taco de sinuca",
+            8: "Katana",
+            9: "Motosserra",
+            10: "Objeto",
+            11: "Objeto",
+            12: "Objeto",
+            13: "Objeto",
+            14: "Flores",
+            15: "Bengala",
+            16: "Granada",
+            17: "Gas lacrimogeneo",
+            18: "Molotov",
+            22: "Colt 45",
+            23: "Pistola silenciada",
+            24: "Desert Eagle",
+            25: "Shotgun",
+            26: "Sawnoff",
+            27: "Combat Shotgun",
+            28: "Uzi",
+            29: "MP5",
+            30: "AK-47",
+            31: "M4",
+            32: "Tec-9",
+            33: "Rifle",
+            34: "Sniper",
+            35: "RPG",
+            36: "Heat Seeker",
+            37: "Lanca-chamas",
+            38: "Minigun",
+            39: "Satchel",
+            40: "Detonador",
+            41: "Spray",
+            42: "Extintor",
+            43: "Camera",
+            44: "Visao noturna",
+            45: "Visao termica",
+            46: "Paraquedas"
+        };
+const $=id=>document.getElementById(id);let weapons=[{id:0,ammo:0,current:true}],active=0,signature='';
+function normalize(payload){try{if(typeof payload==='string')payload=JSON.parse(payload);}catch(e){payload=[];}const seen=new Set(),out=[];for(const x of Array.isArray(payload)?payload:[]){const id=Number(x&&x.id),ammo=Number(x&&x.ammo);if(!Number.isInteger(id)||id<0||id>46||seen.has(id))continue;seen.add(id);out.push({id,ammo:Number.isFinite(ammo)?Math.max(0,Math.floor(ammo)):0,current:!!x.current});}if(!seen.has(0))out.unshift({id:0,ammo:0,current:out.length===0});return out;}
+function label(id){return WEAPON_NAMES[id]||'Equipamento';}
+function ammo(w){return w.id<=15?'Corpo a corpo':w.ammo+' munições';}
+function image(id){return 'images/weapon_'+id+'.webp';}
+function select(index){active=Math.max(0,Math.min(index,weapons.length-1));const w=weapons[active];$('name').textContent=label(w.id);$('ammo').textContent=ammo(w);$('equipped').textContent=w.current?'EM USO AGORA':'PRONTO PARA EQUIPAR';$('preview').src=image(w.id);$('preview').alt=label(w.id);$('equip').disabled=false;document.querySelectorAll('.weapon').forEach((n,i)=>{n.classList.toggle('selected',i===active);n.setAttribute('aria-selected',String(i===active));});}
+function render(){document.querySelector('.panel').classList.toggle('few',weapons.length<=2);const chosen=weapons.findIndex(w=>w.current);$('items').innerHTML='';for(let i=0;i<weapons.length;i++){const w=weapons[i],b=document.createElement('button');b.type='button';b.className='weapon';b.setAttribute('role','option');b.dataset.index=i;const n=document.createElement('span');n.className='slot';n.textContent=String(i+1).padStart(2,'0');const img=document.createElement('img');img.src=image(w.id);img.alt='';img.onerror=()=>img.style.visibility='hidden';const name=document.createElement('strong');name.textContent=label(w.id);const count=document.createElement('small');count.textContent=ammo(w);b.append(n,img,name,count);b.addEventListener('click',()=>select(i));$('items').appendChild(b);}select(chosen>=0?chosen:0);}
+$('equip').addEventListener('click',()=>{const w=weapons[active];if(w&&window.Android&&typeof Android.selectWeapon==='function'){ $('equip').disabled=true;Android.selectWeapon(w.id);}});
+$('close').addEventListener('click',()=>{if(window.Android&&typeof Android.closeWeaponWheel==='function')Android.closeWeaponWheel();});
+window.NewsRpWeaponWheelSetInventory=payload=>{const next=normalize(payload),key=JSON.stringify(next);if(signature===key)return;signature=key;weapons=next;render();};render();
+</script></body></html>

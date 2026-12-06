@@ -1,0 +1,32 @@
+:root{color-scheme:dark;font-family:Arial,sans-serif;color:#fff;--red:#D4AF37;--glass:#101014e8}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:transparent;user-select:none}button,select{font:inherit;color:inherit;background:var(--glass);border:1px solid #ffffff30;border-radius:7px;min-height:36px;outline:none}button{cursor:pointer;padding:0 12px}button:active{background:#a90c2b}button:disabled{opacity:.4}button:focus-visible,select:focus-visible{outline:2px solid var(--red)}[hidden]{display:none!important}#stage{position:absolute;inset:0;overflow:hidden;touch-action:none}#plane{position:absolute;transform-origin:0 0;pointer-events:none;width:100px;height:100px;filter:drop-shadow(0 4px 8px #0007)}#map{width:100%;height:100%;opacity:.94}#markers{position:absolute;inset:0}.marker{position:absolute;pointer-events:auto;display:grid;place-items:center;width:25px;height:25px;min-height:25px;padding:0;border-radius:6px;border:1px solid #ffffff90;background:#16171bea;font-size:12px;font-weight:bold;z-index:1}.marker.active{background:var(--red);border-color:#fff;z-index:3;box-shadow:0 0 0 3px #D4AF3733}#player,#target{position:absolute;display:block;width:12px;height:12px;border:2px solid #111;border-radius:50%;background:#fff;box-shadow:0 0 0 3px #fff4;z-index:4}#target{width:27px;height:27px;background:none;border:2px solid var(--red);box-shadow:none;z-index:2}.brand{position:absolute;left:50%;top:12px;transform:translateX(-50%);font-size:16px;font-weight:bold;letter-spacing:2px;text-shadow:0 2px 5px #000}.brand b{color:var(--red);font-size:23px;margin-right:5px}.picker{position:absolute;right:16px;top:16px;width:218px;background:var(--glass);border:1px solid #ffffff24;border-radius:9px;padding:5px 7px;box-shadow:0 3px 12px #0003}select{appearance:none;border:none;background:transparent;cursor:pointer;max-width:100%;padding:0 8px;min-height:30px;text-overflow:ellipsis}select option{background:#18181d;color:#fff}#category{font-size:11px;color:#d3d3da;width:100%;border-bottom:1px solid #ffffff15;border-radius:0}.destination{display:flex;align-items:center;gap:2px}.destination button{border:0;padding:0;width:28px;min-height:32px;background:transparent;font-size:24px}.destination select{width:142px;font-size:12px;font-weight:bold;text-align:center;padding:0 3px}.meta{display:flex;justify-content:space-between;gap:8px;font-size:9px;color:#b6b6c0;padding:0 6px 4px}.zoom{position:absolute;right:16px;bottom:18px;display:flex;gap:5px}.zoom button{width:36px;height:36px;padding:0;font-size:22px}#close{position:absolute;left:20px;bottom:18px;min-width:100px;font-size:12px}#close span{color:var(--red);margin-left:14px;font-size:18px}#selection{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;max-width:48%;padding:5px 8px;background:var(--glass);border-radius:8px;font-size:11px}#name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:170px}#selection button{min-height:28px;font-size:10px;border:0;background:#ffffff0e;padding:0 9px}#save{color:#F2D6A3}#status{position:absolute;left:50%;bottom:70px;transform:translateX(-50%);font-size:11px;background:#141419e6;border-radius:5px;padding:6px 10px;pointer-events:none}#status:empty{display:none}#maperror{position:absolute;left:35%;top:45%;background:var(--glass);padding:15px;border-radius:8px}@media(max-height:400px){.brand{top:7px;font-size:13px}.picker{top:10px;right:10px;width:190px}.destination select{width:120px}.zoom{bottom:10px;right:10px}#close,#selection{bottom:10px}.marker{width:23px;height:23px;min-height:23px}}@media(max-width:550px){.brand{left:20px;transform:none}.picker{width:190px}.destination select{width:120px}#selection{bottom:64px;max-width:85%}}
+.route-layer{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}#navigation{position:absolute;left:20px;bottom:65px;display:flex;align-items:center;gap:8px;font-size:10px;text-shadow:0 1px 4px #000}#cancelroute{min-height:29px;font-size:10px;padding:0 8px}#navigate{color:#c99fff!important}#selection{max-width:58%}
+
+#map{filter:invert(1) brightness(.85)}
+
+
+/* === MONARCA ROLEPLAY - REDUTO GPS MAP OVERRIDE === */
+:root {
+  --accent: #00b4ff !important;
+  --primary: #00b4ff !important;
+  --bg: rgba(7, 12, 22, 0.94) !important;
+  --panel: rgba(11, 19, 34, 0.92) !important;
+  --border: rgba(0, 180, 255, 0.30) !important;
+}
+body, html {
+  background: radial-gradient(circle at 50% 45%, #0c1729 0%, #050a12 100%) !important;
+}
+.sidebar, .panel, .sheet, .drawer, .hud-card, .route-card, .search-box, header, .topbar {
+  background: rgba(10, 18, 32, 0.90) !important;
+  border: 1px solid rgba(0, 180, 255, 0.28) !important;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55) !important;
+  backdrop-filter: blur(16px) !important;
+}
+button, .btn, .chip {
+  transition: all 0.16s ease !important;
+}
+.btn-primary, .nav-btn, button.primary, button.go, .route-btn {
+  background: linear-gradient(135deg, #00b4ff, #0284c7) !important;
+  color: #fff !important;
+  border: none !important;
+  box-shadow: 0 4px 16px rgba(0, 180, 255, 0.38) !important;
+}

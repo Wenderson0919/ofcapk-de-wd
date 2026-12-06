@@ -1,0 +1,24 @@
+MARESIA ROLEPLAY - CORRECAO DE ROTA DO VOIP
+
+O que foi alterado:
+- Android entra em MODE_IN_COMMUNICATION antes do SampVoice abrir o microfone.
+- Microfone e desmutado ao abrir e voltar ao jogo.
+- Rota de fone com fio e preservada.
+- Bluetooth SCO e solicitado quando o aparelho oferece suporte.
+- Foco de audio de comunicacao e solicitado para reduzir retorno do alto-falante.
+- A configuracao original do celular e restaurada ao sair do jogo.
+
+IMPORTANTE:
+Esta source nao consegue aplicar AGC/NS/AEC diretamente nas amostras porque o
+AudioRecord e criado dentro da libSAMP/libOpenAL nativa e seu audioSessionId nao
+e exposto ao Java. Esta alteracao pede ao proprio Android o caminho de voz mais
+adequado. Em aparelhos que fornecem pre-processamento nativo, o ganho e a
+limpeza melhoram. Para um filtro garantido em todos os celulares, a captura do
+microfone precisa ser corrigida dentro da biblioteca nativa do cliente.
+
+Teste:
+1. Desinstale a APK antiga.
+2. Instale a APK compilada desta source.
+3. Permita Microfone.
+4. Teste primeiro sem fone, depois com fone com microfone TRRS.
+5. Nao carregue o filterscript antigo de VOIP junto da GM.

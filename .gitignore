@@ -1,0 +1,15 @@
+
+.gradle/
+**/build/
+.idea/
+.run/
+.cxx/
+Vertice_Backups/
+prdownloader.zip
+jni/obj/
+local.properties
+*.log
+*.apk
+*.jks
+*.keystore
+.env

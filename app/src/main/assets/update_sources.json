@@ -1,0 +1,35 @@
+{
+  "client_config_urls": [],
+  "fallback_file_base_urls": [],
+  "huggingface": {
+    "repo_id": "Wendersonggmax/data-centnodes",
+    "repo_type": "dataset",
+    "revision": "main",
+    "client_config_path": "client_config.json",
+    "files_path_prefix": "data-lite/files"
+  },
+  "data_variants": [
+    {
+      "id": "lite",
+      "label": "Data Monarca Lite",
+      "huggingface": {
+        "repo_id": "Wendersonggmax/data-centnodes",
+        "repo_type": "dataset",
+        "revision": "main",
+        "client_config_path": "client_config.json",
+        "files_path_prefix": "data-lite/files"
+      }
+    },
+    {
+      "id": "full",
+      "label": "Data Monarca Full",
+      "huggingface": {
+        "repo_id": "Wendersonggmax/data-centnodes",
+        "repo_type": "dataset",
+        "revision": "main",
+        "client_config_path": "client_config.json",
+        "files_path_prefix": "data-lite/files"
+      }
+    }
+  ]
+}

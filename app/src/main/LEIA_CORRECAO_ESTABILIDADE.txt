@@ -1,0 +1,28 @@
+MARESIA ROLEPLAY - CORRECAO DE ESTABILIDADE (main 12)
+
+PROBLEMA GRAVE ENCONTRADO
+O IP publico 190.102.40.7 estava sendo tratado como localhost. Ao abrir o jogo,
+o APK podia iniciar um servidor open.mp completo dentro do celular, carregando
+diversas bibliotecas grandes e gastando muita memoria/CPU. Isso foi corrigido.
+Agora o host local so inicia com 127.0.0.1, localhost ou ::1.
+
+OUTRAS CORRECOES
+- Atualizacoes do HUD foram agrupadas e limitadas para nao encher a fila da UI.
+- Views e imagens do HUD agora sao reutilizadas em vez de procuradas a cada frame.
+- WebViews do celular/inventario nao sao mais pre-carregadas sem necessidade.
+- WebViews ocultas sao pausadas e liberadas quando o Android pede memoria.
+- TextWatcher duplicado dos dialogs foi removido.
+- Listeners, handlers e referencias estaticas sao limpos ao fechar o jogo.
+- ShadowHook foi colocado sem modo de debug/gravacao para reduzir overhead nativo.
+- Adicionadas protecoes contra callbacks depois da Activity ser destruida.
+
+COMO TESTAR
+1. Compile uma nova APK com esta source.
+2. Desinstale a APK antiga do celular.
+3. Instale a nova APK limpa.
+4. Jogue por pelo menos 60 a 90 minutos.
+
+OBSERVACAO
+Estas correcoes removem falhas claras encontradas na source Java. Se ainda houver
+fechamento, sera necessario o logcat do momento do crash para identificar se o
+erro restante esta dentro de libSAMP.so, libGTASA.so, algum mod/modelo ou da GM.

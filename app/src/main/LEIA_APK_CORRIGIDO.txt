@@ -1,0 +1,14 @@
+Correcoes aplicadas no launcher Maresia:
+
+1) AndroidManifest.xml
+- Adicionado targetSdkVersion 28 e minSdkVersion 23.
+- Adicionado largeHeap=true.
+- Adicionado extractNativeLibs=true.
+- Adicionado requestLegacyExternalStorage=true.
+
+2) SplashActivity.java
+- Removido pedido automatico de MANAGE_EXTERNAL_STORAGE no Android 11+.
+- Adicionado try/catch no bindService do UpdateService para evitar crash na abertura.
+
+Observacao:
+Sem logcat nao da para garantir 100% qual era o crash exato. Se continuar fechando, envie o logcat/erro do Android Studio ou MatLog logo apos o crash.

@@ -1,0 +1,44 @@
+<?xml version='1.0' encoding='utf-8'?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:id="@+id/main_layout" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/launcher_app_background" android:keepScreenOn="true">
+
+    <com.xyron.game.launcher.util.ViewPagerWithoutSwipe android:id="@+id/fragment_place" android:layout_width="0dp" android:layout_height="0dp" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent" />
+
+    <androidx.constraintlayout.widget.ConstraintLayout android:id="@+id/menu_buttons" android:layout_width="0dp" android:layout_height="34dp" android:layout_marginStart="40dp" android:layout_marginTop="8dp" android:layout_marginEnd="40dp" android:elevation="96dp" android:translationZ="96dp" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent">
+
+        <ImageView android:id="@+id/top_maresia_logo" android:layout_width="40dp" android:layout_height="26dp" android:adjustViewBounds="true" android:contentDescription="Monarca Roleplay" android:scaleType="fitCenter" android:src="@drawable/vertice_logo" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent" />
+
+        <LinearLayout android:id="@+id/top_nav_pill" android:layout_width="260dp" android:layout_height="30dp" android:background="@android:color/transparent" android:gravity="center" android:orientation="horizontal" android:paddingStart="4dp" android:paddingEnd="4dp" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toTopOf="parent">
+
+            <LinearLayout android:id="@+id/nav_item_home" android:layout_width="0dp" android:layout_height="24dp" android:layout_marginEnd="4dp" android:layout_weight="1" android:background="@drawable/maresia_nav_item_active_clean" android:gravity="center" android:orientation="horizontal">
+
+                <ImageButton android:id="@+id/btn_home" android:layout_width="1dp" android:layout_height="1dp" android:background="@null" android:contentDescription="Inicio" android:src="@drawable/ic_home_off" android:visibility="gone" />
+
+                <TextView android:id="@+id/nav_label_home" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="@font/montserrat_black" android:maxLines="1" android:text="INICIO" android:textColor="@android:color/white" android:textSize="7.2sp" />
+            </LinearLayout>
+
+            <LinearLayout android:id="@+id/nav_item_servers" android:layout_width="0dp" android:layout_height="24dp" android:layout_marginEnd="4dp" android:layout_weight="1" android:background="@drawable/maresia_nav_item_idle_clean" android:gravity="center" android:orientation="horizontal">
+
+                <ImageButton android:id="@+id/btn_servers" android:layout_width="1dp" android:layout_height="1dp" android:background="@null" android:contentDescription="Maresia" android:src="@drawable/ic_servers_off" android:visibility="gone" />
+
+                <TextView android:id="@+id/nav_label_servers" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="@font/montserrat_black" android:maxLines="1" android:text="CENTRAL" android:textColor="@color/launcher_text_muted" android:textSize="7.2sp" />
+            </LinearLayout>
+
+            <LinearLayout android:id="@+id/nav_item_settings" android:layout_width="0dp" android:layout_height="24dp" android:layout_weight="1" android:background="@drawable/maresia_nav_item_idle_clean" android:gravity="center" android:orientation="horizontal">
+
+                <ImageButton android:id="@+id/btn_settings" android:layout_width="1dp" android:layout_height="1dp" android:background="@null" android:contentDescription="Config" android:src="@drawable/ic_settings_off" android:visibility="gone" />
+
+                <TextView android:id="@+id/nav_label_settings" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="@font/montserrat_black" android:maxLines="1" android:text="CONFIGURAÇÕES" android:textColor="@color/launcher_text_muted" android:textSize="7.2sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView android:id="@+id/top_enter_button" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone" />
+
+        <LinearLayout android:id="@+id/nav_item_host" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone"><ImageButton android:id="@+id/btn_host" android:layout_width="1dp" android:layout_height="1dp" android:contentDescription="Host" android:src="@drawable/ic_host_off" /><TextView android:id="@+id/nav_label_host" android:layout_width="1dp" android:layout_height="1dp" android:text="Host" /></LinearLayout>
+        <LinearLayout android:id="@+id/nav_item_files" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone"><ImageButton android:id="@+id/btn_files" android:layout_width="1dp" android:layout_height="1dp" android:contentDescription="Arquivos" android:src="@drawable/ic_files_off" /><TextView android:id="@+id/nav_label_files" android:layout_width="1dp" android:layout_height="1dp" android:text="Arquivos" /></LinearLayout>
+        <LinearLayout android:id="@+id/nav_item_editor" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone"><ImageButton android:id="@+id/btn_editor" android:layout_width="1dp" android:layout_height="1dp" android:contentDescription="Editor" android:src="@drawable/ic_editor_off" /><TextView android:id="@+id/nav_label_editor" android:layout_width="1dp" android:layout_height="1dp" android:text="Editor" /></LinearLayout>
+        <LinearLayout android:id="@+id/nav_item_workbench" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone"><ImageButton android:id="@+id/btn_workbench" android:layout_width="1dp" android:layout_height="1dp" android:contentDescription="Ferramentas" android:src="@drawable/ic_tools_off" /><TextView android:id="@+id/nav_label_workbench" android:layout_width="1dp" android:layout_height="1dp" android:text="Tools" /></LinearLayout>
+        <LinearLayout android:id="@+id/nav_item_donate" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone"><ImageButton android:id="@+id/btn_donate" android:layout_width="1dp" android:layout_height="1dp" android:contentDescription="Loja" android:src="@drawable/ic_shop_off" /><TextView android:id="@+id/nav_label_donate" android:layout_width="1dp" android:layout_height="1dp" android:text="Loja" /></LinearLayout>
+        <LinearLayout android:id="@+id/nav_item_credits" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone"><ImageButton android:id="@+id/btn_credits" android:layout_width="1dp" android:layout_height="1dp" android:contentDescription="Creditos" android:src="@drawable/ic_credits_off" /><TextView android:id="@+id/nav_label_credits" android:layout_width="1dp" android:layout_height="1dp" android:text="Creditos" /></LinearLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

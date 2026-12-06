@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Mapa Monarca</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<section id="stage" aria-label="Mapa interativo de San Andreas">
+ <div id="plane"><img id="map" src="map.svg" alt="San Andreas" draggable="false"><div id="markers"></div><i id="player" hidden title="Sua posição"></i><i id="target" hidden></i></div>
+</section>
+<div class="brand"><b>M</b> MONARCA</div>
+<section class="picker" aria-label="Destinos do GPS">
+ <select id="category" aria-label="Categoria"></select>
+ <div class="destination"><button id="prev" aria-label="Destino anterior">‹</button><select id="destination" aria-label="Local"></select><button id="next" aria-label="Próximo destino">›</button></div>
+ <div class="meta"><span id="count"></span><span id="distance"></span></div>
+</section>
+<nav class="zoom" aria-label="Controles do mapa"><button id="plus" aria-label="Aumentar zoom">+</button><button id="minus" aria-label="Diminuir zoom">−</button><button id="fit" aria-label="Mostrar mapa inteiro">⤢</button><button id="center" aria-label="Minha posição">◎</button></nav>
+<button id="close">Fechar <span>×</span></button>
+<div id="selection" hidden><span id="name"></span><button id="navigate">Marcar GPS</button><button id="save" aria-label="Salvar local">Salvar</button><button id="remove" hidden aria-label="Remover local">Excluir</button></div>
+<div id="navigation"><span id="routeinfo"></span><button id="cancelroute" hidden>Cancelar rota</button></div><div id="status" role="status"></div><div id="maperror" hidden>Não foi possível abrir o mapa.</div>
+<script src="core.js"></script><script src="locations.js"></script><script src="app.js"></script>
+<script src="roads.js"></script><script src="route-core.js"></script><script src="routing.js"></script><script src="route-ui.js"></script></body></html>
+

@@ -1,0 +1,15 @@
+(function(){'use strict';
+const $=id=>document.getElementById(id);let selected=null,position=null,destination=null,last=null,key='';
+const NS='http://www.w3.org/2000/svg',svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox','0 0 6000 6000');svg.setAttribute('class','route-layer');$('plane').insertBefore(svg,$('markers'));
+function clearDrawing(){svg.replaceChildren();if(destination){const dot=document.createElementNS(NS,'circle');dot.setAttribute('cx',destination.x+3000);dot.setAttribute('cy',3000-destination.y);dot.setAttribute('r','23');dot.setAttribute('fill','#D4AF37');dot.setAttribute('stroke','#fff');dot.setAttribute('stroke-width','3');svg.append(dot);}}
+const service=new VerticeRouteService(result=>{clearDrawing();if(!destination)return;if(result.error){$('routeinfo').textContent=result.error;return;}
+ const line=document.createElementNS(NS,'polyline');line.setAttribute('points',result.points.map(p=>`${p[0]+3000},${3000-p[1]}`).join(' '));line.setAttribute('fill','none');line.setAttribute('stroke','#b36cff');line.setAttribute('stroke-width','3');line.setAttribute('vector-effect','non-scaling-stroke');line.setAttribute('stroke-linecap','round');line.setAttribute('stroke-linejoin','round');svg.append(line);
+ $('routeinfo').textContent=result.distance<1000?Math.round(result.distance)+' m pela rota':(result.distance/1000).toFixed(1)+' km pela rota';
+});
+function calculate(){if(!destination)return;if(!position||!Number.isFinite(position.x)||!Number.isFinite(position.y)){$('routeinfo').textContent='Sem posição do jogador. A biblioteca do GPS precisa ser atualizada.';return;}const changed=key!==`${destination.x},${destination.y}`;if(changed||!last||Math.hypot(position.x-last.x,position.y-last.y)>35||Date.now()-last.time>6000){key=`${destination.x},${destination.y}`;last={...position,time:Date.now()};service.calculate(position,destination);}}
+window.addEventListener('vertice-map-select',event=>{selected=event.detail;$('navigate').hidden=!selected;});
+const original=window.VerticeMapPosition;window.VerticeMapPosition=function(raw){original(raw);try{position=typeof raw==='string'?JSON.parse(raw):raw;}catch(e){position=null;}calculate();};
+window.VerticeMapDestination=function(d){const changed=JSON.stringify(d)!==JSON.stringify(destination);destination=d;$('cancelroute').hidden=!d;if(!d){service.cancel();clearDrawing();$('routeinfo').textContent='';last=null;key='';}else if(changed){clearDrawing();$('routeinfo').textContent='Calculando rota…';calculate();}};
+$('navigate').onclick=()=>{if(!selected)return;if(!window.AndroidMap||typeof AndroidMap.navigate!=='function'){$('routeinfo').textContent='Atualize também os arquivos Java do mapa.';return;}AndroidMap.navigate(selected.x,selected.y,Number.isFinite(selected.z)?selected.z:0,selected.name||'Destino');$('routeinfo').textContent='Destino marcado no minimapa';};
+$('cancelroute').onclick=()=>{if(window.AndroidMap&&typeof AndroidMap.cancelRoute==='function')AndroidMap.cancelRoute();window.VerticeMapDestination(null);};
+})();
